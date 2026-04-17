@@ -45,6 +45,9 @@ export const FACTION_BEATS = {
  * @param {object} card2 - Player 2's card
  * @returns {{ winner: 'player1'|'player2'|'tie', reason: 'faction'|'points'|'tie' }}
  */
+// 16 cards split evenly between 2 players → 8 rounds per game
+export const TOTAL_ROUNDS = CARDS.length / 2;
+
 export function resolveRound(card1, card2) {
   const card1BeatsCard2 = FACTION_BEATS[card1.faction] === card2.faction;
   const card2BeatsCard1 = FACTION_BEATS[card2.faction] === card1.faction;

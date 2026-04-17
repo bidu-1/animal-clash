@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx'
 import Lobby from './pages/Lobby.jsx'
 import Game from './pages/Game.jsx'
 import Result from './pages/Result.jsx'
+import JoinMatch from './pages/JoinMatch.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -15,6 +16,7 @@ createRoot(document.getElementById('root')).render(
         <Route path="/lobby" element={<Lobby />} />
         <Route path="/game/:matchId" element={<Game />} />
         <Route path="/result/:matchId" element={<Result />} />
+        <Route path="/join/:matchId" element={<JoinMatch />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

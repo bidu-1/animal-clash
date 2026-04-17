@@ -1,0 +1,168 @@
+.card {
+  position: relative;
+  width: 90px;
+  height: 130px;
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 100ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Press animation */
+.card:active:not(.card--disabled):not(.card--face-down) {
+  transform: scale(0.93);
+}
+
+/* Selected state */
+.card--selected {
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 18px 4px rgba(255, 255, 255, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Strong state — beats the opponent's card.
+   Only active when not selected (selected glow takes priority). */
+.card--strong:not(.card--selected) {
+  box-shadow:
+    0 0 0 2px #f5c518,
+    0 0 14px 4px rgba(245, 197, 24, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  animation: strong-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes strong-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #f5c518,
+      0 0 14px 4px rgba(245, 197, 24, 0.50),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #f5c518,
+      0 0 22px 8px rgba(245, 197, 24, 0.70),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Weak state — loses to the opponent's card.
+   Only active when not selected, not disabled. */
+.card--weak:not(.card--selected):not(.card--disabled) {
+  box-shadow:
+    0 0 0 2px #e05252,
+    0 0 14px 4px rgba(224, 82, 82, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+  animation: weak-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes weak-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px #e05252,
+      0 0 14px 4px rgba(224, 82, 82, 0.45),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px #e05252,
+      0 0 22px 8px rgba(224, 82, 82, 0.65),
+      0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Badge rendered in top-right corner of strong cards */
+.card__strong-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Badge rendered in top-right corner of weak cards */
+.card__weak-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 0.7rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Disabled state */
+.card--disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── Face-up content ──────────────────────────────── */
+
+.card__emoji {
+  font-size: 3.2rem;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.card__name {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  line-height: 1.2;
+  word-break: break-word;
+  hyphens: auto;
+  width: 100%;
+}
+
+.card__points {
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  line-height: 1;
+}
+
+/* ── Face-down back ───────────────────────────────── */
+
+.card--face-down {
+  cursor: default;
+}
+
+.card__back {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Repeating pattern using a pseudo-element grid */
+.card__back::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.07) 0px,
+    rgba(255, 255, 255, 0.07) 6px,
+    transparent 6px,
+    transparent 14px
+  );
+}
+
+.card__back-icon {
+  font-size: 2.4rem;
+  opacity: 0.35;
+  position: relative; /* above ::before */
+}

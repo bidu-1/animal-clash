@@ -4,12 +4,13 @@ import {
   setDoc,
   updateDoc,
   getDoc,
+  runTransaction,
   onSnapshot,
   increment,
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from './firebase.js';
-import { CARDS, resolveRound } from './cards.js';
+import { CARDS, TOTAL_ROUNDS, resolveRound } from './cards.js';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -39,14 +40,18 @@ function shuffle(arr) {
 //   createdAt:    Timestamp
 // }
 //
-// RoundResult { round, player1Card, player2Card, winner, reason, pointsGained }
+// RoundResult { round, player1Card, player2Card, winner, reason, pointsGained,
+//               potWon?   — pot collected by the winner (win rounds only)
+//               potAfter? — pot size after accumulation  (tie rounds only)  }
 
 // ─── Match lifecycle ─────────────────────────────────────────────────────────
 
 /**
  * Creates a new match document. Returns the new matchId.
+ * @param {string} uid
+ * @param {{ name: string, avatarCardId: string }} playerInfo
  */
-export async function createMatch(uid) {
+export async function createMatch(uid, playerInfo) {
   const matchRef = doc(collection(db, 'matches'));
   await setDoc(matchRef, {
     status: 'waiting',
@@ -58,6 +63,10 @@ export async function createMatch(uid) {
     dealer: 'player1',
     currentPlay: { player1: null, player2: null },
     roundHistory: [],
+    pot: 0,
+    playerInfo: {
+      [uid]: { name: playerInfo.name, avatarCardId: playerInfo.avatarCardId },
+    },
     winner: null,
     createdAt: serverTimestamp(),
   });
@@ -67,28 +76,41 @@ export async function createMatch(uid) {
 /**
  * Joins an existing match as player2. Deals all 16 cards (8 each) and
  * transitions the match to 'playing'.
+ * @param {string} matchId
+ * @param {string} uid
+ * @param {{ name: string, avatarCardId: string }} playerInfo
  */
-export async function joinMatch(matchId, uid) {
+export async function joinMatch(matchId, uid, playerInfo) {
   const matchRef = doc(db, 'matches', matchId);
-  const snap = await getDoc(matchRef);
-  if (!snap.exists()) throw new Error('Match not found');
 
-  const data = snap.data();
-  if (data.status !== 'waiting') throw new Error('Match has already started');
-  if (data.player1 === uid) throw new Error('You cannot join your own match');
+  // Use a transaction so the read + write are atomic — prevents two players
+  // joining simultaneously and halves the number of SDK round-trips vs a
+  // separate getDoc + updateDoc.
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(matchRef);
+    if (!snap.exists())              throw new Error('Match not found');
 
-  const cardIds = shuffle(CARDS.map((c) => c.id));
-  const hand1 = cardIds.slice(0, 8);
-  const hand2 = cardIds.slice(8, 16);
+    const data = snap.data();
+    if (data.status !== 'waiting')   throw new Error('Match has already started');
+    if (data.player1 === uid)        throw new Error('You cannot join your own match');
 
-  await updateDoc(matchRef, {
-    player2: uid,
-    status: 'playing',
-    currentRound: 1,
-    hands: {
-      [data.player1]: hand1,
-      [uid]: hand2,
-    },
+    const cardIds = shuffle(CARDS.map((c) => c.id));
+    const hand1   = cardIds.slice(0, TOTAL_ROUNDS);
+    const hand2   = cardIds.slice(TOTAL_ROUNDS);
+
+    tx.update(matchRef, {
+      player2:      uid,
+      status:       'playing',
+      currentRound: 1,
+      hands: {
+        [data.player1]: hand1,
+        [uid]:          hand2,
+      },
+      [`playerInfo.${uid}`]: {
+        name:         playerInfo.name,
+        avatarCardId: playerInfo.avatarCardId,
+      },
+    });
   });
 }
 
@@ -142,29 +164,54 @@ export async function playCard(matchId, uid, cardId) {
     const result = resolveRound(card1, card2);
 
     const pointsGained = card1.points + card2.points;
+    const currentPot   = data.pot ?? 0;
+    const isLastRound  = data.currentRound === TOTAL_ROUNDS;
+    const nextDealer   = data.dealer === 'player1' ? 'player2' : 'player1';
 
+    // ── Base round entry (pot fields added below) ──────────────────────────
     const roundEntry = {
-      round: data.currentRound,
+      round:       data.currentRound,
       player1Card: p1CardId,
       player2Card: p2CardId,
-      winner: result.winner,
-      reason: result.reason,
+      winner:      result.winner,
+      reason:      result.reason,
       pointsGained,
     };
 
-    const isLastRound = data.currentRound === 16;
-    const nextDealer = data.dealer === 'player1' ? 'player2' : 'player1';
-
-    // Score increments (ties award no points to either player)
+    // ── Pot + score logic ──────────────────────────────────────────────────
     const scoreUpdates = {};
-    if (result.winner === 'player1') {
-      scoreUpdates['scores.player1'] = increment(pointsGained);
-    } else if (result.winner === 'player2') {
-      scoreUpdates['scores.player2'] = increment(pointsGained);
+    let   potNext;  // value to write to the `pot` field
+
+    if (result.winner === 'tie') {
+      // Tied cards feed the pot; no points awarded yet.
+      const newPot = currentPot + pointsGained;
+      roundEntry.potAfter = newPot;
+
+      if (isLastRound) {
+        // Final round tie — split the pot evenly; remainder is discarded.
+        const half = Math.floor(newPot / 2);
+        scoreUpdates['scores.player1'] = increment(half);
+        scoreUpdates['scores.player2'] = increment(half);
+        potNext = 0;
+      } else {
+        potNext = increment(pointsGained); // atomic add; safe under concurrent reads
+      }
+    } else {
+      // Winner collects this round's points plus everything in the pot.
+      const totalWon = pointsGained + currentPot;
+      roundEntry.potWon = currentPot;
+
+      if (result.winner === 'player1') {
+        scoreUpdates['scores.player1'] = increment(totalWon);
+      } else {
+        scoreUpdates['scores.player2'] = increment(totalWon);
+      }
+      potNext = 0;
     }
 
     const updates = {
       ...scoreUpdates,
+      pot: potNext,
       [`hands.${uid}`]: updatedHand,
       currentPlay: { player1: null, player2: null },
       roundHistory: [...data.roundHistory, roundEntry],
@@ -172,16 +219,25 @@ export async function playCard(matchId, uid, cardId) {
     };
 
     if (isLastRound) {
-      // Compute final scores locally to determine the match winner
+      // Derive final scores to determine the match winner.
       let p1Final = data.scores.player1;
       let p2Final = data.scores.player2;
-      if (result.winner === 'player1') p1Final += pointsGained;
-      else if (result.winner === 'player2') p2Final += pointsGained;
+
+      if (result.winner === 'player1') {
+        p1Final += pointsGained + currentPot;
+      } else if (result.winner === 'player2') {
+        p2Final += pointsGained + currentPot;
+      } else {
+        const half = Math.floor((currentPot + pointsGained) / 2);
+        p1Final += half;
+        p2Final += half;
+      }
 
       updates.status = 'finished';
       updates.winner =
         p1Final > p2Final ? 'player1' : p2Final > p1Final ? 'player2' : 'tie';
-      updates.currentRound = 16;
+      updates.currentRound = TOTAL_ROUNDS;
+      updates.pot = 0; // tidy up on game end
     } else {
       updates.currentRound = data.currentRound + 1;
     }

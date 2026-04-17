@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getMessaging, isSupported } from 'firebase/messaging';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCqrtiWoR5DwAQuIpK90Em89i4SbvoG5aY",
@@ -14,4 +15,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+export const db   = getFirestore(app);
+
+// Messaging is only supported in browsers that implement the Push API
+// (not in Safari < 16.4, iOS PWA prior to iOS 16.4, or service-worker-less envs).
+export const messaging = (await isSupported()) ? getMessaging(app) : null;

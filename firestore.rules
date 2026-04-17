@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /matches/{matchId} {
+
+      // ── Helpers ──────────────────────────────────────────────────────────
+
+      // True when the caller is one of the two players on this document.
+      function isPlayer() {
+        return request.auth != null
+          && (request.auth.uid == resource.data.player1
+           || request.auth.uid == resource.data.player2);
+      }
+
+      // True when the incoming write does NOT change a given field.
+      function fieldUnchanged(field) {
+        return request.resource.data[field] == resource.data[field];
+      }
+
+      // ── Read ─────────────────────────────────────────────────────────────
+      // get:  players may always read their match; any authenticated user may
+      //       read a 'waiting' match so they can validate it before joining.
+      // list: restricted to players only (no browsing all matches).
+
+      allow get: if isPlayer()
+        || (request.auth != null && resource.data.status == 'waiting');
+      allow list: if isPlayer();
+
+      // ── Create ───────────────────────────────────────────────────────────
+      // Any authenticated user may create a match, subject to:
+      //   • player1 must be the caller's uid
+      //   • player2 must be null
+      //   • status must be 'waiting'
+
+      allow create: if request.auth != null
+        && request.resource.data.player1 == request.auth.uid
+        && request.resource.data.player2 == null
+        && request.resource.data.status  == 'waiting';
+
+      // ── Update ───────────────────────────────────────────────────────────
+      // Only player1 or player2 may update.
+      // Finished matches are locked — no further writes.
+      // player1 may never be changed.
+      // player2 may be set once (null → uid) when a second player joins,
+      //   but may not be altered once it has a value.
+
+      // True when this write is a player2 joining a waiting match:
+      //   • caller is authenticated
+      //   • match is still 'waiting' (not started or finished)
+      //   • stored player2 is null  →  incoming player2 is the caller's uid
+      //   • player1 is not being changed
+      function isJoining() {
+        return request.auth != null
+          && resource.data.status   == 'waiting'
+          && resource.data.player2  == null
+          && request.resource.data.player2 == request.auth.uid
+          && fieldUnchanged('player1');
+      }
+
+      allow update: if (isPlayer() || isJoining())
+        // Lock finished matches
+        && resource.data.status != 'finished'
+        // player1 is immutable
+        && fieldUnchanged('player1')
+        // player2 is immutable once set; can only move from null → a uid
+        && (fieldUnchanged('player2')
+            || (resource.data.player2 == null
+                && request.resource.data.player2 == request.auth.uid));
+
+      // ── Delete ───────────────────────────────────────────────────────────
+      // Nobody may delete a match document.
+
+      allow delete: if false;
+    }
+
+    // ── Player profiles ───────────────────────────────────────────────────
+    // Any authenticated user may read (needed for key-collision check and
+    // profile restore). Only the owning uid may create their own document.
+    // No updates or deletes.
+
+    match /players/{playerKey} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+
+      // FCM push tokens — only the owning player may read/write their own tokens.
+      // Ownership is verified by reading the parent player document's uid field.
+      match /tokens/{tokenId} {
+        allow read, write: if request.auth != null
+          && get(/databases/$(database)/documents/players/$(playerKey)).data.uid
+             == request.auth.uid;
+      }
+    }
+
+  }
+}

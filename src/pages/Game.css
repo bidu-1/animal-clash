@@ -1,0 +1,282 @@
+.game-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.9rem;
+}
+
+.game-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* ── Opponent bar ──────────────────────────────────── */
+
+.opponent-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  height: 52px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.opponent-bar__avatar {
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.opponent-bar__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  flex: 1;
+}
+
+.opponent-bar__score {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.opponent-bar__cards {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 1px;
+}
+
+/* ── Round bar ─────────────────────────────────────── */
+
+.round-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.round-bar__round {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.round-bar__scores {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 1px;
+}
+
+/* ── Arena ─────────────────────────────────────────── */
+
+.arena {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 16px;
+}
+
+.arena__slots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.arena__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.arena__slot-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.arena__empty {
+  width: 90px;
+  height: 130px;
+  border-radius: 12px;
+  border: 2px dashed rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Centre column between the two card slots */
+.arena__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px; /* align with card body */
+}
+
+.arena__vs {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.2);
+  letter-spacing: 3px;
+}
+
+/* Pot chip — visible whenever the running pot > 0 */
+.arena__pot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(245, 197, 24, 0.12);
+  border: 1px solid rgba(245, 197, 24, 0.45);
+  color: #f5c518;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: pot-glow 2s ease-in-out infinite;
+}
+
+@keyframes pot-glow {
+  0%, 100% { box-shadow: 0 0 0   0   rgba(245, 197, 24, 0);    }
+  50%       { box-shadow: 0 0 8px 2px rgba(245, 197, 24, 0.35); }
+}
+
+.arena__result {
+  padding: 8px 22px;
+  border-radius: 20px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  animation: result-pop 200ms ease;
+}
+
+@keyframes result-pop {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.arena__result--win  { background: rgba(50, 200, 100, 0.2); color: #4ddb8a; }
+.arena__result--lose { background: rgba(220,  60,  60, 0.2); color: #f07070; }
+.arena__result--tie  { background: rgba(200, 160,  50, 0.2); color: #f0c040; }
+
+/* ── Status / Play button ──────────────────────────── */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  flex-shrink: 0;
+  padding: 0 16px;
+}
+
+.status-msg {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+.status-msg--win  { color: #4ddb8a; font-weight: 600; }
+.status-msg--lose { color: #f07070; font-weight: 600; }
+.status-msg--tie  { color: #f0c040; font-weight: 600; }
+
+.play-btn {
+  background: #e8c93a;
+  color: #1a1a2e;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 12px 40px;
+  border: none;
+  border-radius: 26px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: transform 100ms ease, opacity 150ms ease;
+  font-family: inherit;
+}
+
+.play-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.play-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── Hand ──────────────────────────────────────────── */
+
+.hand-area {
+  height: 182px; /* 28px hand-header + 154px scroll */
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Hand header: my avatar + name + score ─────────── */
+
+.hand-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hand-header__avatar {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.hand-header__name {
+  flex: 1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hand-header__score {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.hand-scroll {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  min-height: 0;
+  /* hide scrollbar */
+  scrollbar-width: none;
+}
+
+.hand-scroll::-webkit-scrollbar {
+  display: none;
+}

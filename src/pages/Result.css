@@ -1,0 +1,270 @@
+.result-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.result-loading--error {
+  color: #f07070;
+}
+
+/* ── Page shell ────────────────────────────────────── */
+
+.result-page {
+  height: 100%;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 0; /* actions section provides its own bottom space */
+  /* hide scrollbar on iOS/webkit */
+  scrollbar-width: none;
+}
+
+.result-page::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 1. Winner announcement ────────────────────────── */
+
+.result-announcement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px 8px;
+  text-align: center;
+}
+
+.result-announcement__emoji {
+  font-size: 5rem;
+  line-height: 1;
+  display: block;
+  animation: result-appear 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Slight colour tint behind the trophy using a drop-shadow filter */
+.result-announcement__emoji--win  { filter: drop-shadow(0 0 18px rgba(245, 197, 24, 0.55)); }
+.result-announcement__emoji--lose { filter: drop-shadow(0 0 14px rgba(180, 60,  60, 0.4));  }
+.result-announcement__emoji--tie  { filter: drop-shadow(0 0 14px rgba(180, 180, 180, 0.4)); }
+
+@keyframes result-appear {
+  from { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+  to   { opacity: 1; transform: scale(1)   rotate(0deg);   }
+}
+
+.result-announcement__text {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.result-announcement__text--win  { color: #f5c518; }
+.result-announcement__text--lose { color: rgba(255, 255, 255, 0.65); }
+.result-announcement__text--tie  { color: #c0c8d8; }
+
+/* ── 2. Final scores ───────────────────────────────── */
+
+.result-scores {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.result-scores__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 200ms ease;
+}
+
+.result-scores__col--winner {
+  background: rgba(245, 197, 24, 0.07);
+  border-color: #f5c518;
+}
+
+.result-scores__col--loser {
+  opacity: 0.5;
+}
+
+.result-scores__col--tie {
+  border-color: rgba(192, 200, 216, 0.4);
+}
+
+.result-scores__label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.result-scores__number {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+
+.result-scores__col--winner .result-scores__number {
+  color: #f5c518;
+}
+
+.result-scores__col--tie .result-scores__number {
+  color: #c0c8d8;
+}
+
+.result-scores__icons {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+  line-height: 1.4;
+  word-break: break-word;
+  min-height: 1.2em; /* keeps layout stable when score is 0 */
+}
+
+/* ── 3. Round breakdown ────────────────────────────── */
+
+.result-history {
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  gap: 2px;
+}
+
+.result-history__title {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.3);
+  margin: 0 0 6px;
+}
+
+.result-history__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+}
+
+.result-history__row:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.result-history__round {
+  font-size: 0.62rem;
+  color: rgba(255, 255, 255, 0.25);
+  width: 26px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.result-history__cards {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.result-history__card {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* My card left-aligned, opponent card right-aligned */
+.result-history__card:last-of-type {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.result-history__card-emoji {
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.result-history__card-name {
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-history__vs {
+  font-size: 0.58rem;
+  color: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.result-history__outcome {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: right;
+  min-width: 62px;
+  letter-spacing: 0.2px;
+}
+
+.result-history__outcome--win  { color: #4ddb8a; }
+.result-history__outcome--lose { color: #f07070; }
+.result-history__outcome--tie  { color: #f0c040; }
+
+/* ── 4. Sticky action buttons ──────────────────────── */
+
+.result-actions {
+  position: sticky;
+  bottom: 0;
+  /* fade background into page to mask content scrolling underneath */
+  background: linear-gradient(to bottom, transparent 0%, #0f1923 28%);
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto; /* push to bottom when list is short */
+}
+
+.result-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: transform 100ms ease, opacity 150ms ease;
+}
+
+.result-btn:active {
+  transform: scale(0.97);
+}
+
+.result-btn--primary {
+  background: #e8c93a;
+  color: #1a1a2e;
+}
+
+.result-btn--secondary {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}

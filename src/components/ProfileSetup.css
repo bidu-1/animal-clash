@@ -1,0 +1,206 @@
+.profile-setup {
+  height: 100%;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 20px 48px;
+  gap: 24px;
+  scrollbar-width: none;
+}
+
+.profile-setup::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Heading ──────────────────────────────────────── */
+
+.profile-setup__title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0;
+  text-align: center;
+  letter-spacing: -0.3px;
+}
+
+.profile-setup__subtitle {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  margin: -12px 0 0;
+}
+
+/* ── Name input ───────────────────────────────────── */
+
+.profile-setup__input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 150ms ease;
+}
+
+.profile-setup__input::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+  font-weight: 400;
+}
+
+.profile-setup__input:focus {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Avatar section ───────────────────────────────── */
+
+.profile-setup__pick-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
+
+/* 4-column grid; each cell is sized to the scaled card dimensions */
+.profile-setup__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 70px);
+  gap: 10px;
+  justify-content: center;
+}
+
+/*
+ * The wrapper is exactly the visual size of the scaled card (90×130 at 0.78
+ * = 70.2×101.4px). The card is absolutely positioned at top-left and then
+ * scaled down, so layout and visual size match.
+ */
+.profile-setup__avatar-cell {
+  position: relative;
+  width: 70px;
+  height: 102px;
+  overflow: visible; /* let the selection glow bleed out */
+  cursor: pointer;
+}
+
+.profile-setup__avatar-cell .card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(0.78);
+  transform-origin: top left;
+  /* lift selected cards so their glow renders above siblings */
+  transition: z-index 0ms;
+}
+
+.profile-setup__avatar-cell .card--selected {
+  z-index: 1;
+}
+
+/* ── Confirm button ───────────────────────────────── */
+
+.profile-setup__btn {
+  width: 100%;
+  padding: 16px;
+  background: #e8c93a;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: transform 100ms ease, opacity 150ms ease;
+}
+
+.profile-setup__btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.profile-setup__btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ── Restore toggle link ──────────────────────────── */
+
+.profile-setup__restore-toggle {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.78rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  padding: 0;
+  text-decoration: underline;
+  transition: color 150ms ease;
+}
+
+.profile-setup__restore-toggle:hover {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ── Restore error ────────────────────────────────── */
+
+.profile-setup__restore-error {
+  font-size: 0.8rem;
+  color: #f07070;
+  text-align: center;
+  margin: -8px 0 0;
+}
+
+/* ── Key input (monospace, centred, large) ────────── */
+
+.profile-setup__input--key {
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+
+/* ── Key reveal section ───────────────────────────── */
+
+.profile-setup--reveal {
+  justify-content: center;
+}
+
+.profile-setup__key-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 20px;
+  background: rgba(232, 201, 58, 0.08);
+  border: 1px solid rgba(232, 201, 58, 0.35);
+  border-radius: 18px;
+}
+
+.profile-setup__key-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.profile-setup__key-display {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: #e8c93a;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-setup__key-hint {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+}
